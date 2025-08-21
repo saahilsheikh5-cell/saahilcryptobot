@@ -1,0 +1,19 @@
+{
+    "name": "saahilcryptobot/telegram-bot",
+    "description": "Telegram Crypto Bot with RSI signals",
+    "type": "project",
+    "require": {
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "telegram-bot/api": "^2.3"
+    },
+    "autoload": {
+        "files": [
+            "index.php"
+        ]
+    },
+    "config": {
+        "platform-check": false
+    }
+}

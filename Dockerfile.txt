@@ -1,0 +1,38 @@
+FROM php:8.2-apache
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    unzip \
+    && docker-php-ext-install zip
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Copy application files
+COPY . /var/www/html/
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Install PHP dependencies
+RUN composer install --no-dev --optimize-autoloader
+
+# Set proper permissions
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html \
+    && chmod 664 users.json \
+    && chmod 664 error.log
+
+# Enable Apache rewrite module
+RUN a2enmod rewrite
+
+# Configure Apache
+COPY .htaccess /var/www/html/.htaccess
+COPY apache-config.conf /etc/apache2/sites-available/000-default.conf
+
+# Expose port
+EXPOSE 80
+
+# Start Apache in foreground
+CMD ["apache2-foreground"]
